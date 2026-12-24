@@ -61,7 +61,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     cacheTtlMs: num(env.CACHE_TTL_SECONDS, 60) * 1000,
     requestTimeoutMs: num(env.REQUEST_TIMEOUT_MS, 10_000),
     groqApiKey: env.GROQ_API_KEY || undefined,
-    groqModel: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+    // Free Groq plan model. Llama 3.3 70B Versatile was shut down for free accounts in Aug 2026.
+    groqModel: env.GROQ_MODEL || "openai/gpt-oss-120b",
     groqBaseUrl: trimSlash(env.GROQ_BASE_URL || "https://api.groq.com/openai/v1"),
     publicDir: env.PUBLIC_DIR || new URL("../public", import.meta.url).pathname,
   };

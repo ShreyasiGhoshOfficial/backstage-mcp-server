@@ -174,7 +174,7 @@ curl -s -X POST http://localhost:3000/mcp \
 | `BACKSTAGE_PUBLIC_URL` | same as `BACKSTAGE_URL` | Base URL for entity and TechDocs links |
 | `BACKSTAGE_FIXTURES` | – | Local JSON file; offline mode, no network calls |
 | `GROQ_API_KEY` | – | Enables the LLM agent in the console (free tier works) |
-| `GROQ_MODEL` | `llama-3.3-70b-versatile` | Model for the LLM agent |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Model for the LLM agent (free Groq plan). Pick another model from console.groq.com/docs/models if needed |
 | `PORT` | `3000` | HTTP port |
 | `CACHE_TTL_SECONDS` | `60` | Catalog read cache TTL |
 | `REQUEST_TIMEOUT_MS` | `10000` | Backstage request timeout |
