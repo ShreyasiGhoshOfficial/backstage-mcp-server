@@ -79,6 +79,39 @@ describe("ToolService with fixtures", () => {
     expect(result.results).toHaveLength(3);
   });
 
+  it("search_catalog pages results with limit and offset", async () => {
+    const page1 = (await service.call("search_catalog", { query: "all", kind: "Group", limit: 3, offset: 0 })) as {
+      total: number;
+      offset: number;
+      limit: number;
+      results: { name: string }[];
+    };
+    const page2 = (await service.call("search_catalog", { query: "all", kind: "Group", limit: 3, offset: 3 })) as {
+      offset: number;
+      results: { name: string }[];
+    };
+    expect(page1.total).toBe(8);
+    expect(page1.results).toHaveLength(3);
+    expect(page1.offset).toBe(0);
+    expect(page2.results).toHaveLength(3);
+    expect(page2.offset).toBe(3);
+    const firstNames = page1.results.map((r) => r.name);
+    expect(page2.results.some((r) => firstNames.includes(r.name))).toBe(false);
+    const lastPage = (await service.call("search_catalog", { query: "all", kind: "Group", limit: 3, offset: 6 })) as {
+      results: unknown[];
+    };
+    expect(lastPage.results).toHaveLength(2);
+  });
+
+  it("search_catalog kind All searches every entity kind", async () => {
+    const result = (await service.call("search_catalog", { query: "github", kind: "All", limit: 5 })) as {
+      kind: string;
+      results: { name: string; kind: string }[];
+    };
+    expect(result.kind).toBe("All");
+    expect(result.results.some((r) => r.name === "github-mcp-server" && r.kind === "API")).toBe(true);
+  });
+
   it("get_entity resolves a bare name", async () => {
     const result = (await service.call("get_entity", { ref: "artist-lookup" })) as {
       ref: string;

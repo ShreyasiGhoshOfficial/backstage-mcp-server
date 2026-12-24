@@ -4,9 +4,10 @@ An [MCP](https://modelcontextprotocol.io) server that exposes a **Backstage deve
 
 - **6 read-only MCP tools** over tools, a catalog **resource** and an `explain_service` **prompt**
 - **Two transports:** stdio (Claude Desktop, VS Code, Cursor) and stateless Streamable HTTP (`/mcp`)
-- **Built-in web console** with an agent, tool trace and raw JSON
+- **Backstage-style web portal** at `/`: catalog table with filters and paging, entity pages (overview, dependencies, docs, TechDocs), teams, docs, and an AI assistant panel with tool trace and raw JSON
+- **Classic chat console** at `/console`
 - **No paid tools:** works with the public Backstage demo, with a local Backstage, or fully offline from fixtures
-- **Evidence:** 40 unit and integration tests, 24-question router eval, live demo catalog
+- **Evidence:** 42 unit and integration tests, 24-question router eval, live demo catalog
 
 ## Architecture
 
@@ -66,7 +67,7 @@ compact JSON  ──►  readable answer + trace panel (tool, args, duration, ra
 
 | Tool | Input | Returns |
 | --- | --- | --- |
-| `search_catalog` | `query`, `kind?`, `limit?` | Scored component/API/team matches (name, type, description, owner) |
+| `search_catalog` | `query`, `kind?`, `limit?`, `offset?` | Scored matches (name, type, description, owner), plus `total`, `offset` and `limit`. `kind: "All"` searches every kind. Page with `limit` + `offset` |
 | `get_entity` | `ref` or bare name | Description, type, lifecycle, owner, system, tags, links, relations, portal URL |
 | `get_owner` | `ref` | Owning team: name, email, parent, members, all owned entities |
 | `get_dependencies` | `ref`, `direction?` (`upstream`/`downstream`/`both`) | What it depends on and what depends on it |
@@ -89,6 +90,8 @@ All tools are read-only (`readOnlyHint: true`), so an MCP client can call them w
 | Resolve many refs | `POST /api/catalog/entities/by-refs` `{"entityRefs":["resource:default/artists-db"]}` |
 | Owner / members / owns | From the entity `relations` (`ownedBy`, `hasMember`, `ownerOf`) |
 | Dependency direction | `spec.dependsOn` + `relations[type=dependsOn]`; downstream = catalog scan for refs that point to the entity |
+
+**Paging:** `search_catalog` returns `{ total, offset, limit, results }`. Ask for `limit: 20, offset: 20` to get page 2. The portal uses the same tool with 20 rows per page.
 
 **Token control:** the server never returns raw entities. It requests only needed `fields`, trims to a compact summary, drops empty values, and keeps only 4 useful annotations. A raw entity is often 3–5× bigger than the reply.
 
@@ -153,6 +156,8 @@ curl -s -X POST http://localhost:3000/mcp \
 
 | Endpoint | Purpose |
 | --- | --- |
+| `GET /` | Backstage-style portal (catalog, entities, teams, docs, AI panel) |
+| `GET /console` | Classic chat console with the trace panel |
 | `GET /healthz` | Status, catalog source, agent mode |
 | `GET /api/info` | Server info + registered tools |
 | `POST /api/ask` `{ "question": "…" }` | Agent answer + tool trace |
@@ -242,7 +247,8 @@ src/
     router.ts            entity finder, intent detection, planner
     format.ts            tool result → readable answer + step summary
     llm.ts               optional Groq tool-calling loop
-public/index.html        zero-build web console
+public/index.html        zero-build Backstage-style portal (calls /api/tool/* and /api/ask)
+public/console.html      classic chat console with the trace panel
 fixtures/entities.json   58 demo entities (offline mode, tests, CI)
 eval/questions.jsonl     24 labelled questions
 scripts/                 fetch-fixtures.ts, eval.ts

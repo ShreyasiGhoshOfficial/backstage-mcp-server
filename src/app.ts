@@ -128,6 +128,9 @@ export function createApp({ service, agent, publicDir }: AppDeps): Express {
   app.get("/mcp", (_req, res) => mcpMethodNotAllowed(res));
   app.delete("/mcp", (_req, res) => mcpMethodNotAllowed(res));
 
+  // The new catalog portal is served at "/". The older chat console lives at /console.
+  app.get("/console", (_req, res) => res.redirect("/console.html"));
+
   app.use(express.static(publicDir));
 
   // JSON error handler.

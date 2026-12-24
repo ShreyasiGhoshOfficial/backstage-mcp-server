@@ -14,10 +14,11 @@ import type {
   TeamSummary,
 } from "../backstage/types.js";
 import {
-  ENTITY_KINDS,
+  SEARCH_KINDS,
   TOOL_DEFS,
   findToolDef,
   type EntityKind,
+  type SearchKind,
   type ToolName,
 } from "./registry.js";
 
@@ -122,7 +123,9 @@ export class ToolService {
     try {
       switch (def.name) {
         case "search_catalog":
-          return await this.searchCatalog(args as { query: string; kind?: EntityKind; limit?: number });
+          return await this.searchCatalog(
+            args as { query: string; kind?: SearchKind; limit?: number; offset?: number },
+          );
         case "get_entity":
           return await this.getEntity(args as { ref: string });
         case "get_owner":
@@ -203,28 +206,38 @@ export class ToolService {
   // Tools
   // ---------------------------------------------------------------------------
 
-  async searchCatalog(input: { query: string; kind?: EntityKind; limit?: number }): Promise<{
+  async searchCatalog(input: { query: string; kind?: SearchKind; limit?: number; offset?: number }): Promise<{
     query: string;
-    kind: EntityKind;
+    kind: SearchKind;
     total: number;
+    offset: number;
+    limit: number;
     results: ReturnType<typeof compactEntity>[];
   }> {
-    const kind = (input.kind ?? "Component") as EntityKind;
-    if (!ENTITY_KINDS.includes(kind)) {
+    const kind = (input.kind ?? "Component") as SearchKind;
+    if (!SEARCH_KINDS.includes(kind)) {
       throw new ToolError("INVALID_INPUT", `Unsupported kind "${kind}".`);
     }
-    const limit = Math.min(Math.max(input.limit ?? 5, 1), 20);
+    const limit = Math.min(Math.max(Math.trunc(input.limit ?? 5), 1), 20);
+    const offset = Math.max(Math.trunc(input.offset ?? 0), 0);
 
-    const entities = await this.client.listEntities({ kind, fields: SEARCH_FIELDS, limit: 1000 });
-    // A query with only stop words (e.g. "all") means: list the first entities of this kind.
+    // kind "All" sends no kind filter, so one call covers every kind in the catalog.
+    const entities = await this.client.listEntities({
+      ...(kind === "All" ? {} : { kind }),
+      fields: SEARCH_FIELDS,
+      limit: 1000,
+    });
+    // A query with only stop words (e.g. "all") means: list entities of this kind, sorted by name.
     const hasKeywords = tokenize(input.query).length > 0;
     const scored = entities
       .map((entity) => ({ entity, score: hasKeywords ? scoreEntity(input.query, entity) : 1 }))
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score || a.entity.metadata.name.localeCompare(b.entity.metadata.name));
 
-    const results = scored.slice(0, limit).map((item) => compactEntity(item.entity, this.publicUrl));
-    return { query: input.query, kind, total: scored.length, results };
+    const results = scored
+      .slice(offset, offset + limit)
+      .map((item) => compactEntity(item.entity, this.publicUrl));
+    return { query: input.query, kind, total: scored.length, offset, limit, results };
   }
 
   async getEntity(input: { ref: string }): Promise<EntityDetail> {

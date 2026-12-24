@@ -12,6 +12,10 @@ export const ENTITY_KINDS = [
 
 export type EntityKind = (typeof ENTITY_KINDS)[number];
 
+/** Kinds that search_catalog accepts. "All" searches every kind in one call. */
+export const SEARCH_KINDS = [...ENTITY_KINDS, "All"] as const;
+export type SearchKind = (typeof SEARCH_KINDS)[number];
+
 export const TOOL_NAMES = [
   "search_catalog",
   "get_entity",
@@ -37,16 +41,22 @@ export const searchCatalogSchema = z.object({
     .min(1)
     .describe('Words to search for, for example "artist", "payments service" or "billing api".'),
   kind: z
-    .enum(ENTITY_KINDS)
+    .enum(SEARCH_KINDS)
     .optional()
-    .describe("Entity kind to search. Defaults to Component. Use Group to search for teams."),
+    .describe('Entity kind to search. Defaults to Component. Use Group to search for teams, or All to search every kind.'),
   limit: z
     .number()
     .int()
     .min(1)
     .max(20)
     .optional()
-    .describe("Maximum number of results. Defaults to 5."),
+    .describe("Maximum number of results per page. Defaults to 5."),
+  offset: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe("Number of top matches to skip. Use it with limit to page: page 2 is offset = limit. Defaults to 0."),
 });
 
 export const getEntitySchema = z.object({
@@ -100,7 +110,7 @@ export const TOOL_DEFS: ToolDefinition[] = [
     name: "search_catalog",
     title: "Search the software catalog",
     description:
-      "Search the Backstage catalog for services, APIs, resources, systems, domains, teams or users by name, description, tag or owner. Use this when you do not know the exact entity name. Returns short summaries.",
+      "Search the Backstage catalog for services, APIs, resources, systems, domains, teams or users by name, description, tag or owner. Use this when you do not know the exact entity name. Returns short summaries, the total match count, and supports paging with limit + offset.",
     schema: searchCatalogSchema,
     annotations: READ_ONLY,
   },
