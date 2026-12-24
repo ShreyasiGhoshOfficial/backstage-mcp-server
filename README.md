@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server that exposes a **Backstage deve
 
 - **6 read-only MCP tools** over tools, a catalog **resource** and an `explain_service` **prompt**
 - **Two transports:** stdio (Claude Desktop, VS Code, Cursor) and stateless Streamable HTTP (`/mcp`)
-- **Backstage-style web portal** at `/`: catalog table with filters and paging, entity pages (overview, dependencies, docs, TechDocs), teams, docs, and an AI assistant panel with tool trace and raw JSON
+- **Backstage-style web portal** at `/`: catalog table with filters and paging, entity pages (overview, dependencies, docs, TechDocs), teams, docs, and an AI assistant panel that shows only the answer (tool trace and raw JSON stay in the classic console at `/console`)
 - **Classic chat console** at `/console`
 - **No paid tools:** works with the public Backstage demo, with a local Backstage, or fully offline from fixtures
 - **Evidence:** 42 unit and integration tests, 24-question router eval, live demo catalog

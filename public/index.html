@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backstage Developer Portal</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="A Backstage-style developer portal with an AI assistant that answers from the catalog through MCP tools.">
+<meta name="description" content="A Backstage-style developer portal with an AI assistant that answers from your catalog.">
 <script>
   // Apply the saved theme before first paint (same storage key as the console).
   (function () {
@@ -342,8 +342,6 @@
     background: linear-gradient(135deg, #7c3aed, #5b21b6); flex: 0 0 auto; }
   .ai-head .spark svg { width: 16px; height: 16px; }
   .ai-head b { font-size: 14.5px; }
-  .ai-head .mcp-pill { font-size: 9.5px; font-weight: 700; letter-spacing: .5px; color: var(--primary-ink);
-    background: var(--primary-soft); border: 1px solid var(--primary-line); border-radius: 20px; padding: 1px 7px; white-space: nowrap; }
   .ai-head .note { font-size: 12px; color: var(--muted); margin-top: 7px; }
   .ai-msgs { flex: 1 1 auto; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
   .msg { max-width: 92%; font-size: 13px; line-height: 1.55; word-wrap: break-word; }
@@ -353,15 +351,6 @@
   .msg.bot p:last-child { margin-bottom: 0; }
   .msg.bot ul { margin: 4px 0 8px; padding-left: 18px; }
   .msg.bot li { margin: 2px 0; }
-  .msg.bot .ai-meta { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
-  .msg.bot .ai-notice { display: block; margin-top: 7px; font-size: 12px; color: var(--warn); }
-  .trace { align-self: flex-start; width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 12px; }
-  .trace .tr-head { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
-  .trace .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; flex: 0 0 auto; }
-  .trace .dot.bad { background: var(--bad); }
-  .trace .tool { font-family: var(--mono); text-transform: none; letter-spacing: 0; color: var(--primary-ink); font-size: 12px; }
-  .trace .ms { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: 0; text-transform: none; }
-  .trace pre { margin: 7px 0 0; font: 11.5px/1.55 var(--mono); color: var(--muted); background: var(--code); border-radius: 7px; padding: 8px 9px; white-space: pre-wrap; word-break: break-word; }
   .typing { display: inline-flex; gap: 4px; padding: 3px 2px; }
   .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: bounce 1s infinite ease-in-out; }
   .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
@@ -380,7 +369,6 @@
   .ai-form button:hover { background: var(--primary-hover); }
   .ai-form button:disabled { opacity: .45; cursor: default; }
   .ai-form button svg { width: 17px; height: 17px; }
-  .ai-foot { text-align: center; font-size: 10.5px; color: var(--muted); padding: 0 14px 10px; background: var(--paper); }
   .ai-scrim { display: none; }
 
   /* ---------- Responsive ---------- */
@@ -471,13 +459,11 @@
             <div class="row">
               <span class="spark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span>
               <b>AI Assistant</b>
-              <span class="mcp-pill">MCP</span>
-              <span class="mcp-pill" id="aiModePill" style="color:var(--muted);background:var(--paper-2);border-color:var(--line)">checking…</span>
               <button class="icon-btn" style="margin-left:auto;width:30px;height:30px" onclick="toggleAi(false)" aria-label="Close assistant">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
               </button>
             </div>
-            <div class="note" id="aiNote">Answers come from the catalog through read-only MCP tools.</div>
+            <div class="note">Ask about services, owners, dependencies or docs.</div>
           </div>
           <div class="ai-msgs" id="aiMsgs" aria-live="polite"></div>
           <div class="ai-sugg" id="aiSugg"></div>
@@ -487,7 +473,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 12l16-8-6 8 6 8-16-8Z"/></svg>
             </button>
           </form>
-          <div class="ai-foot" id="aiTools">Read-only tools · search_catalog · get_entity · get_owner · get_dependencies · get_techdocs · list_teams</div>
         </div>
       </aside>
     </div>
@@ -628,7 +613,7 @@ function renderNav() {
   document.getElementById('sideNav').innerHTML =
     NAV.map((n) => `<button class="nav-item ${n.id === active ? 'active' : ''}" onclick="go('${n.id}')">${icon(n.icon)}<span>${n.label}</span></button>`).join('') +
     `<div class="nav-sep"></div><div class="nav-label">AI</div>
-     <button class="nav-item" onclick="toggleAi(true)">${icon('spark')}<span>AI Assistant</span><span class="pill">MCP</span></button>`;
+     <button class="nav-item" onclick="toggleAi(true)">${icon('spark')}<span>AI Assistant</span></button>`;
 }
 function applyThemeUI() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -734,7 +719,7 @@ async function viewHome() {
     <section class="hero">
       <div class="kick">${icon('spark')} Developer portal + AI</div>
       <h1>Welcome to Backstage!</h1>
-      <p>Find services, APIs, teams and docs in one place. Or ask the AI assistant — it answers from your catalog through MCP tools, not from memory.</p>
+      <p>Find services, APIs, teams and docs in one place. Or ask the AI assistant — it answers from your catalog.</p>
       <div class="actions">
         <button class="btn primary" onclick="go('catalog')">${icon('catalog')} Explore the catalog</button>
         <button class="btn" onclick="toggleAi(true); askAi('Who owns artist-lookup?')">${icon('spark')} Ask the AI assistant</button>
@@ -745,7 +730,7 @@ async function viewHome() {
       <button class="card quick" onclick="go('catalog')"><span class="ico">${icon('catalog')}</span><b>Browse the catalog</b><span>All services, APIs and resources</span></button>
       <button class="card quick" onclick="go('create')"><span class="ico">${icon('create')}</span><b>Create a component</b><span>Start from a software template</span></button>
       <button class="card quick" onclick="go('docs')"><span class="ico">${icon('docs')}</span><b>Read the docs</b><span>TechDocs for every service</span></button>
-      <button class="card quick" onclick="toggleAi(true)"><span class="ico">${icon('spark')}</span><b>AI Assistant</b><span>Ask in plain English · MCP</span></button>
+      <button class="card quick" onclick="toggleAi(true)"><span class="ico">${icon('spark')}</span><b>AI Assistant</b><span>Ask in plain English</span></button>
     </div>
 
     <div class="section-head"><h2>Catalog at a glance</h2><span class="sub">${teams.total} teams · live from the catalog</span></div>
@@ -767,7 +752,6 @@ async function viewHome() {
       <div class="card panel">
         <h2>Catalog composition</h2>
         ${['Component', 'API', 'System', 'Domain', 'Resource', 'Group'].map((k) => `<div class="comp-row"><span class="lbl">${esc(k === 'Group' ? 'Teams' : k + 's')}</span><span class="bar"><i style="width:${Math.round((counts[k] || 0) / max * 100)}%"></i></span><span class="val">${counts[k] || 0}</span></div>`).join('')}
-        <div class="muted-note" style="margin-top:12px">Every number comes from a tool call on <code>search_catalog</code> or <code>list_teams</code>.</div>
       </div>
     </div>`;
 }
@@ -961,26 +945,10 @@ function addMsg(role, html) {
   ai.el.scrollTop = ai.el.scrollHeight;
   return div;
 }
-function addTrace(step) {
-  const payload = step.ok ? step.data : { error: step.error };
-  let raw = '';
-  try { raw = JSON.stringify(payload); } catch (e) { raw = String(payload); }
-  if (raw.length > 1500) raw = raw.slice(0, 1500) + '…';
-  const div = document.createElement('div');
-  div.className = 'trace';
-  div.innerHTML = `<div class="tr-head"><span class="dot${step.ok ? '' : ' bad'}"></span> Tool call <span class="tool">${esc(step.tool)}</span><span class="ms">${esc(step.durationMs)} ms</span></div><pre>${esc(JSON.stringify(step.args))}\n${esc(raw)}</pre>`;
-  ai.el.appendChild(div);
-  ai.el.scrollTop = ai.el.scrollHeight;
-}
 function setAiBusy(busy) {
   ai.busy = busy;
   ai.send.disabled = busy;
   ai.chips.forEach((button) => { button.disabled = busy; });
-}
-function modeName(mode) {
-  if (mode === 'llm') return 'LLM agent';
-  if (mode === 'router-fallback') return 'rule router (LLM fallback)';
-  return 'rule-based router';
 }
 async function askAi(question) {
   const text = String(question != null ? question : ai.input.value || '').trim();
@@ -994,14 +962,10 @@ async function askAi(question) {
   try {
     const result = await postJson('/api/ask', { question: text });
     think.remove();
-    const steps = result.steps || [];
-    steps.forEach((step) => addTrace(step));
-    const meta = `<div class="ai-meta">${esc(modeName(result.mode))} · ${esc(result.durationMs)} ms · ${steps.length} tool call${steps.length === 1 ? '' : 's'}</div>`;
-    const notice = result.notice ? `<span class="ai-notice">${esc(result.notice)}</span>` : '';
-    addMsg('bot', renderMarkdown(result.answer) + notice + meta);
+    addMsg('bot', renderMarkdown(result.answer || 'No answer was returned. Please try again.'));
   } catch (error) {
     think.remove();
-    addMsg('bot', `Something went wrong: ${esc(error.message || String(error))}`);
+    addMsg('bot', 'Could not get an answer. Please try again.');
   } finally {
     setAiBusy(false);
     if (ai.input) ai.input.focus();
@@ -1009,7 +973,7 @@ async function askAi(question) {
 }
 
 /* ============================================================
-   Server info (mode badge, tool list, status tag)
+   Server info (status tag)
    ============================================================ */
 async function loadInfo() {
   const tag = document.getElementById('statusTag');
@@ -1017,23 +981,18 @@ async function loadInfo() {
     const response = await fetch('/api/info');
     const info = await response.json();
     state.info = info;
-    const mode = info.llmEnabled ? 'LLM' : 'rule router';
     if (info.catalogMode === 'fixtures') {
       tag.classList.add('offline');
-      tag.innerHTML = `<i></i> <span>Sample catalog · ${mode}</span>`;
+      tag.innerHTML = `<i></i> <span>Sample catalog</span>`;
+      tag.title = 'Sample catalog (offline)';
     } else {
-      tag.innerHTML = `<i></i> <span>Live catalog · ${mode}</span>`;
+      tag.innerHTML = `<i></i> <span>Live catalog</span>`;
+      tag.title = info.catalogUrl;
     }
-    tag.title = `${info.agent} · catalog: ${info.catalogMode === 'fixtures' ? 'local fixtures' : info.catalogUrl}`;
-    const pill = document.getElementById('aiModePill');
-    pill.textContent = info.llmEnabled ? 'LLM · Groq' : 'rule router';
-    document.getElementById('aiNote').textContent = `Answers come from the catalog through ${info.tools.length} read-only MCP tools` +
-      (info.catalogMode === 'fixtures' ? ' (sample catalog, offline).' : ` (live: ${info.catalogUrl}).`);
-    document.getElementById('aiTools').textContent = 'Read-only tools · ' + info.tools.map((t) => t.name).join(' · ');
   } catch (error) {
     tag.classList.add('offline');
     tag.innerHTML = '<i></i> <span>Server not reachable</span>';
-    document.getElementById('aiModePill').textContent = 'offline';
+    tag.title = 'Server not reachable';
   }
 }
 
@@ -1047,7 +1006,7 @@ function init() {
   document.getElementById('aiSugg').innerHTML = SUGGESTIONS.map((s) => `<button type="button" data-q="${esc(s)}">${esc(s)}</button>`).join('');
   ai.chips = [...document.querySelectorAll('#aiSugg button')];
   ai.chips.forEach((button) => button.addEventListener('click', () => askAi(button.dataset.q)));
-  addMsg('bot', `Hi! I am the <strong>Backstage AI Assistant</strong>.\n\nAsk me about services, owners, dependencies or docs. I pick one of 6 read-only MCP tools to answer from the catalog. Try a suggestion below, or open any entity and click <strong>Ask AI about this</strong>.`);
+  addMsg('bot', `Hi! I am the <strong>Backstage AI Assistant</strong>.\n\nAsk me about services, owners, dependencies or docs. Try a suggestion below, or open any entity and click <strong>Ask AI about this</strong>.`);
   document.getElementById('aiForm').addEventListener('submit', (ev) => { ev.preventDefault(); askAi(); });
   ai.input.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); askAi(); }
