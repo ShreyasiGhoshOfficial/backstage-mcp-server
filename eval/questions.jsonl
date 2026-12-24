@@ -1,0 +1,24 @@
+{"question":"Who owns artist-lookup?","expectedTool":"get_owner","expectedEntity":"artist-lookup"}
+{"question":"Who is the owner of petstore?","expectedTool":"get_owner","expectedEntity":"petstore"}
+{"question":"Which team owns podcast-api?","expectedTool":"get_owner","expectedEntity":"podcast-api"}
+{"question":"Who maintains queue-proxy?","expectedTool":"get_owner","expectedEntity":"queue-proxy"}
+{"question":"Which team is behind wayback-archive?","expectedTool":"get_owner","expectedEntity":"wayback-archive"}
+{"question":"What does artist-lookup depend on?","expectedTool":"get_dependencies","expectedEntity":"artist-lookup"}
+{"question":"What are the dependencies of artist-lookup?","expectedTool":"get_dependencies","expectedEntity":"artist-lookup"}
+{"question":"What depends on artist-lookup?","expectedTool":"get_dependencies","expectedEntity":"artist-lookup"}
+{"question":"What are the upstream dependencies of petstore?","expectedTool":"get_dependencies","expectedEntity":"petstore"}
+{"question":"Tell me about artist-lookup","expectedTool":"get_entity","expectedEntity":"artist-lookup"}
+{"question":"What is dice-roller?","expectedTool":"get_entity","expectedEntity":"dice-roller"}
+{"question":"Show details for wayback-search","expectedTool":"get_entity","expectedEntity":"wayback-search"}
+{"question":"Describe the petstore service","expectedTool":"get_entity","expectedEntity":"petstore"}
+{"question":"Tell me about the backstage-mcp-server API","expectedTool":"get_entity","expectedEntity":"backstage-mcp-server"}
+{"question":"Find services related to artist","expectedTool":"search_catalog","expectedEntity":"artist-lookup"}
+{"question":"Search for payment services","expectedTool":"search_catalog","expectedEntity":null}
+{"question":"Find APIs related to petstore","expectedTool":"search_catalog","expectedEntity":"petstore"}
+{"question":"Show me go services","expectedTool":"search_catalog","expectedEntity":"dice-roller"}
+{"question":"List all teams","expectedTool":"list_teams","expectedEntity":null}
+{"question":"What teams exist in the catalog?","expectedTool":"list_teams","expectedEntity":null}
+{"question":"Where are the docs for backstage-demo?","expectedTool":"get_techdocs","expectedEntity":"backstage-demo"}
+{"question":"Give me the documentation for zensical-demo","expectedTool":"get_techdocs","expectedEntity":"zensical-demo"}
+{"question":"How do I deploy artist-lookup?","expectedTool":"get_techdocs","expectedEntity":"artist-lookup"}
+{"question":"Show me the readme of backstage","expectedTool":"get_techdocs","expectedEntity":"backstage"}

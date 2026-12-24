@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Backstage MCP Console</title>
+    <style>
+      :root {
+        --bg: #f5f6fa;
+        --panel: #ffffff;
+        --ink: #1b1f2a;
+        --muted: #667085;
+        --line: #e3e6ee;
+        --accent: #4f46e5;
+        --accent-soft: #eef0ff;
+        --ok: #067647;
+        --ok-soft: #e7f6ee;
+        --bad: #b42318;
+        --bad-soft: #fdecea;
+        --code: #f2f3f7;
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      code,
+      pre,
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 22px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 17px;
+      }
+      .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-left: auto;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fafbfc;
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #12b76a;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 18px;
+        padding: 18px 22px;
+        max-width: 1320px;
+        margin: 0 auto;
+        height: calc(100% - 63px);
+        min-height: 0;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .panel-head small {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .chat {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .msg {
+        max-width: 100%;
+        padding: 10px 13px;
+        border-radius: 12px;
+        font-size: 14px;
+        word-wrap: break-word;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+        max-width: 85%;
+      }
+      .msg.bot {
+        align-self: flex-start;
+        background: #f8f9fc;
+        border: 1px solid var(--line);
+        border-bottom-left-radius: 4px;
+      }
+      .msg.bot p {
+        margin: 0 0 8px;
+      }
+      .msg.bot p:last-child {
+        margin-bottom: 0;
+      }
+      .msg.bot ul {
+        margin: 4px 0 8px;
+        padding-left: 18px;
+      }
+      .msg.bot li {
+        margin-bottom: 4px;
+      }
+      .msg code {
+        background: var(--code);
+        padding: 1px 5px;
+        border-radius: 5px;
+        font-size: 12.5px;
+      }
+      .msg.user code {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .msg .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .mode {
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .mode.router {
+        background: #eef4ff;
+        color: #175cd3;
+      }
+      .notice {
+        font-size: 12px;
+        color: #b54708;
+        background: #fffaeb;
+        border: 1px solid #fedf89;
+        padding: 6px 9px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+      }
+      .trace {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 13px;
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 13px;
+        background: #fafbfc;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .step {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .step-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 11px;
+        background: #fafbfc;
+        font-size: 12.5px;
+      }
+      .step-head .name {
+        font-weight: 700;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .pill {
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .pill.ok {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .pill.bad {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .step-head .ms {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .step-body {
+        padding: 10px 11px;
+        display: grid;
+        gap: 8px;
+      }
+      .label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+      pre {
+        margin: 0;
+        background: var(--code);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 12px;
+        overflow-x: auto;
+        max-height: 260px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .summary {
+        font-size: 12.5px;
+        color: var(--ink);
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .composer {
+        border-top: 1px solid var(--line);
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .chip:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+      input[type="text"] {
+        flex: 1;
+        padding: 11px 13px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        font-family: inherit;
+      }
+      input[type="text"]:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+      }
+      button.send {
+        border: none;
+        background: var(--accent);
+        color: #fff;
+        border-radius: 10px;
+        padding: 0 18px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      button.send:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .tools {
+        border-top: 1px solid var(--line);
+        padding: 10px 14px;
+        max-height: 190px;
+        overflow-y: auto;
+      }
+      .tools h4 {
+        margin: 0 0 6px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .tool-row {
+        display: flex;
+        gap: 8px;
+        font-size: 12px;
+        padding: 4px 0;
+      }
+      .tool-row code {
+        font-weight: 700;
+        color: var(--accent);
+        white-space: nowrap;
+      }
+      .tool-row span {
+        color: var(--muted);
+      }
+      .mcp-info {
+        font-size: 11.5px;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+          height: auto;
+        }
+        .panel {
+          min-height: 420px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><div class="logo">B</div> Backstage MCP Console</div>
+      <div class="badges">
+        <span class="badge"><span class="dot"></span><span id="agent-badge">checking agent...</span></span>
+        <span class="badge" id="catalog-badge">catalog: ...</span>
+        <span class="badge mono">MCP: /mcp</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="panel-head">
+          <span>Ask the developer portal</span>
+          <small>read-only tools · no writes</small>
+        </div>
+        <div id="chat" class="chat"></div>
+        <div class="composer">
+          <div class="chips" id="chips"></div>
+          <form id="ask-form" class="input-row">
+            <input
+              id="question"
+              type="text"
+              placeholder="Ask: Who owns artist-lookup?"
+              autocomplete="off"
+              maxlength="500"
+            />
+            <button id="send" class="send" type="submit">Ask</button>
+          </form>
+          <div class="mcp-info">MCP endpoint (Streamable HTTP, stateless): POST <span id="mcp-url">/mcp</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span>Trace</span>
+          <small>tool calls, arguments and raw results</small>
+        </div>
+        <div id="trace" class="trace">
+          <div class="empty">
+            Ask a question on the left. This panel shows which MCP tool the agent called, with which
+            arguments, how long it took and what the Backstage catalog returned.
+          </div>
+        </div>
+        <div class="tools">
+          <h4>Registered tools</h4>
+          <div id="tools-list"><div class="empty">Loading tools...</div></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const SAMPLES = [
+        "Who owns artist-lookup?",
+        "What does artist-lookup depend on?",
+        "Tell me about artist-lookup",
+        "Find services related to artist",
+        "Where are the docs for backstage-demo?",
+        "List all teams",
+      ];
+
+      const chatEl = document.getElementById("chat");
+      const traceEl = document.getElementById("trace");
+      const form = document.getElementById("ask-form");
+      const input = document.getElementById("question");
+      const sendBtn = document.getElementById("send");
+      const chipsEl = document.getElementById("chips");
+
+      function esc(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function inline(text) {
+        return text
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/(^|\s)_([^_]+)_(?=\s|$|[.,])/g, "$1<em>$2</em>");
+      }
+
+      // Tiny markdown renderer: paragraphs, "- " lists and inline code/bold.
+      function renderMarkdown(source) {
+        const lines = esc(source || "").split("\n");
+        let html = "";
+        let inList = false;
+        let para = [];
+        const flushPara = () => {
+          if (para.length) {
+            html += "<p>" + inline(para.join("<br>")) + "</p>";
+            para = [];
+          }
+        };
+        const closeList = () => {
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
+        };
+        for (const line of lines) {
+          if (/^\s*[-*]\s+/.test(line)) {
+            flushPara();
+            if (!inList) {
+              html += "<ul>";
+              inList = true;
+            }
+            let item = line.replace(/^\s*[-*]\s+/, "");
+            item = item.replace(/^(\s{2,})/, "");
+            html += "<li>" + inline(item) + "</li>";
+          } else if (line.trim() === "") {
+            flushPara();
+            closeList();
+          } else {
+            closeList();
+            para.push(line);
+          }
+        }
+        flushPara();
+        closeList();
+        return html;
+      }
+
+      function scrollToBottom() {
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      function addUserMessage(text) {
+        const div = document.createElement("div");
+        div.className = "msg user";
+        div.textContent = text;
+        chatEl.appendChild(div);
+        scrollToBottom();
+      }
+
+      function addBotMessage(result) {
+        const div = document.createElement("div");
+        div.className = "msg bot";
+        const modeLabel =
+          result.mode === "llm" ? "LLM agent" : result.mode === "router" ? "rule-based router" : "router (LLM fallback)";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.innerHTML =
+          '<span class="mode ' + (result.mode === "llm" ? "" : "router") + '">' + esc(modeLabel) + "</span>" +
+          "<span>" + esc(result.durationMs) + " ms · " + esc(result.steps.length) + " tool call(s)</span>";
+        div.appendChild(meta);
+        if (result.notice) {
+          const notice = document.createElement("div");
+          notice.className = "notice";
+          notice.textContent = result.notice;
+          div.appendChild(notice);
+        }
+        const body = document.createElement("div");
+        body.innerHTML = renderMarkdown(result.answer);
+        div.appendChild(body);
+        chatEl.appendChild(div);
+        scrollToBottom();
+        renderTrace(result);
+      }
+
+      function addErrorMessage(text) {
+        const div = document.createElement("div");
+        div.className = "msg bot";
+        const notice = document.createElement("div");
+        notice.className = "notice";
+        notice.textContent = text;
+        div.appendChild(notice);
+        chatEl.appendChild(div);
+        scrollToBottom();
+      }
+
+      function renderTrace(result) {
+        traceEl.innerHTML = "";
+        if (!result.steps || result.steps.length === 0) {
+          traceEl.innerHTML = '<div class="empty">The agent did not call any tool for this question.</div>';
+          return;
+        }
+        result.steps.forEach((step, index) => {
+          const wrap = document.createElement("div");
+          wrap.className = "step";
+          const head = document.createElement("div");
+          head.className = "step-head";
+          head.innerHTML =
+            "<span>" + (index + 1) + ".</span>" +
+            '<span class="name">' + esc(step.tool) + "</span>" +
+            '<span class="pill ' + (step.ok ? "ok" : "bad") + '">' + (step.ok ? "ok" : "error") + "</span>" +
+            '<span class="ms">' + esc(step.durationMs) + " ms</span>";
+          const body = document.createElement("div");
+          body.className = "step-body";
+          const args = document.createElement("div");
+          args.innerHTML = '<div class="label">Arguments</div><pre>' + esc(JSON.stringify(step.args, null, 2)) + "</pre>";
+          const summary = document.createElement("div");
+          summary.className = "summary";
+          summary.textContent = step.summary || "";
+          body.appendChild(args);
+          body.appendChild(summary);
+          if (step.data !== undefined || step.error) {
+            const details = document.createElement("details");
+            const payload = step.ok ? step.data : { error: step.error };
+            details.innerHTML =
+              "<summary>" + (step.ok ? "Raw tool result (JSON)" : "Error details") + "</summary><pre>" +
+              esc(JSON.stringify(payload, null, 2)) + "</pre>";
+            body.appendChild(details);
+          }
+          wrap.appendChild(head);
+          wrap.appendChild(body);
+          traceEl.appendChild(wrap);
+        });
+      }
+
+      async function ask(question) {
+        const text = question.trim();
+        if (!text) return;
+        addUserMessage(text);
+        input.value = "";
+        sendBtn.disabled = true;
+        traceEl.innerHTML = '<div class="empty">Running tools against the Backstage catalog...</div>';
+        try {
+          const response = await fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: text }),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Request failed (" + response.status + ")");
+          addBotMessage(data);
+        } catch (error) {
+          traceEl.innerHTML = '<div class="empty">No trace: the request failed.</div>';
+          addErrorMessage("Something went wrong: " + (error.message || String(error)));
+        } finally {
+          sendBtn.disabled = false;
+          input.focus();
+        }
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        ask(input.value);
+      });
+
+      SAMPLES.forEach((sample) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chip";
+        button.textContent = sample;
+        button.addEventListener("click", () => ask(sample));
+        chipsEl.appendChild(button);
+      });
+
+      async function loadInfo() {
+        try {
+          const response = await fetch("/api/info");
+          const info = await response.json();
+          document.getElementById("agent-badge").textContent = info.agent;
+          document.getElementById("catalog-badge").textContent =
+            info.catalogMode === "fixtures" ? "catalog: local fixtures" : "catalog: " + info.catalogUrl;
+          document.getElementById("mcp-url").textContent = window.location.origin + "/mcp";
+          const list = document.getElementById("tools-list");
+          list.innerHTML = "";
+          info.tools.forEach((tool) => {
+            const row = document.createElement("div");
+            row.className = "tool-row";
+            row.innerHTML = "<code>" + esc(tool.name) + "</code><span>" + esc(tool.description) + "</span>";
+            list.appendChild(row);
+          });
+        } catch (error) {
+          document.getElementById("agent-badge").textContent = "server not reachable";
+        }
+      }
+
+      loadInfo();
+
+      // Welcome message so the empty chat area explains what the console does.
+      const welcome = document.createElement("div");
+      welcome.className = "msg bot";
+      welcome.innerHTML =
+        '<div class="meta"><span class="mode router">demo console</span><span>read-only MCP tools</span></div>' +
+        renderMarkdown(
+          "Ask about any service, API or team in the Backstage catalog.\n\n" +
+            "The agent picks one of 6 MCP tools (`search_catalog`, `get_entity`, `get_owner`, `get_dependencies`, `get_techdocs`, `list_teams`), " +
+            "and the right panel shows the exact tool call and raw catalog result. Try a sample question below.",
+        );
+      chatEl.appendChild(welcome);
+      input.focus();
+    </script>
+  </body>
+</html>

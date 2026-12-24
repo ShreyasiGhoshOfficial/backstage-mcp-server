@@ -1,0 +1,16 @@
+# Render Blueprint. In Render: New -> Blueprint -> connect this GitHub repo.
+# Set GROQ_API_KEY in the dashboard if you want the LLM agent; the console works without it.
+services:
+  - type: web
+    name: backstage-mcp-server
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: BACKSTAGE_URL
+        value: https://demo.backstage.io
+      - key: BACKSTAGE_PUBLIC_URL
+        value: https://demo.backstage.io
+      - key: GROQ_API_KEY
+        sync: false
