@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="A Backstage-style developer portal with an AI assistant that answers from your catalog.">
 <script>
-  // Apply the saved theme before first paint (same storage key as the console).
   (function () {
     try {
       var saved = localStorage.getItem('bmcp-theme');
@@ -84,7 +83,6 @@
   a:hover { text-decoration: underline; }
   ::selection { background: var(--primary-soft); }
 
-  /* ---------- Shell ---------- */
   .layout { display: flex; min-height: 100vh; }
   .sidebar {
     width: 224px; flex: 0 0 224px;
@@ -172,7 +170,6 @@
   .main { flex: 1 1 auto; min-width: 0; padding: 26px 30px 48px; }
   .main-inner { max-width: 1180px; margin: 0 auto; }
 
-  /* ---------- Common ---------- */
   h1 { font-size: 24px; font-weight: 700; letter-spacing: -.3px; margin: 0; }
   h2 { font-size: 15px; font-weight: 600; margin: 0; }
   .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
@@ -207,7 +204,6 @@
     border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ---------- Home ---------- */
   .hero { border-radius: 16px; padding: 34px 36px; margin-bottom: 22px; border: 1px solid var(--primary-line);
     background: radial-gradient(700px 260px at 0% 0%, var(--primary-soft), transparent 70%), var(--paper); position: relative; overflow: hidden; }
   .hero::after { content: ""; position: absolute; right: -70px; top: -70px; width: 260px; height: 260px; border-radius: 50%;
@@ -248,7 +244,6 @@
   .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), #a78bfa); border-radius: 6px; }
   .comp-row .val { width: 24px; text-align: right; font-weight: 600; }
 
-  /* ---------- Catalog ---------- */
   .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .table-wrap { overflow-x: auto; }
@@ -273,7 +268,6 @@
   .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
   .pager .btns { display: flex; gap: 8px; }
 
-  /* ---------- Entity ---------- */
   .crumbs { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
   .crumbs button { background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
   .crumbs button:hover { color: var(--primary-ink); text-decoration: underline; }
@@ -308,7 +302,6 @@
   .dep-item .arrow svg { width: 15px; height: 15px; }
   .muted-note { color: var(--muted); font-size: 13px; }
 
-  /* ---------- Teams / docs / create ---------- */
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .tcard { padding: 18px; display: flex; flex-direction: column; gap: 8px; }
   .tcard .top { display: flex; align-items: center; gap: 10px; }
@@ -328,7 +321,6 @@
   .template-card .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
   .template-card .body p { margin: 0; color: var(--muted); font-size: 12.5px; flex: 1; }
 
-  /* ---------- AI panel ---------- */
   .ai-panel {
     width: 0; flex: 0 0 0; overflow: hidden; background: var(--paper); border-left: 0 solid var(--line);
     display: flex; flex-direction: column; height: calc(100vh - 56px); position: sticky; top: 56px;
@@ -371,7 +363,6 @@
   .ai-form button svg { width: 17px; height: 17px; }
   .ai-scrim { display: none; }
 
-  /* ---------- Responsive ---------- */
   @media (max-width: 1180px) {
     .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -404,7 +395,6 @@
 <body class="ai-open">
 
 <div class="layout">
-  <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="#" onclick="go('home');return false;" aria-label="Backstage home">
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -426,7 +416,6 @@
   </aside>
 
   <div class="right">
-    <!-- Top bar -->
     <header class="topbar">
       <button class="hamburger" onclick="document.body.classList.toggle('nav-open')" aria-label="Open menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -452,7 +441,6 @@
     <div class="body-row">
       <main class="main" id="main" tabindex="-1"></main>
 
-      <!-- AI assistant panel -->
       <aside class="ai-panel" id="aiPanel" aria-label="AI assistant">
         <div class="ai-inner">
           <div class="ai-head">
@@ -482,10 +470,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* ============================================================
-   API helpers. Every page and the AI assistant use the same backend
-   tool path as the MCP server (ToolService.call).
-   ============================================================ */
 async function tool(name, args) {
   const response = await fetch('/api/tool/' + encodeURIComponent(name), {
     method: 'POST',
@@ -493,7 +477,7 @@ async function tool(name, args) {
     body: JSON.stringify(args || {}),
   });
   let data = null;
-  try { data = await response.json(); } catch (e) { /* non-JSON error */ }
+  try { data = await response.json(); } catch (e) { data = null; }
   if (!response.ok || !data || data.ok !== true) {
     throw new Error((data && data.error) || ('Tool call failed (' + response.status + ')'));
   }
@@ -506,14 +490,11 @@ async function postJson(path, body) {
     body: JSON.stringify(body || {}),
   });
   let data = null;
-  try { data = await response.json(); } catch (e) { /* non-JSON error */ }
+  try { data = await response.json(); } catch (e) { data = null; }
   if (!response.ok) throw new Error((data && data.error) || ('Request failed (' + response.status + ')'));
   return data;
 }
 
-/* ============================================================
-   Icons + small helpers
-   ============================================================ */
 const IC = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
   catalog: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
@@ -535,7 +516,6 @@ const IC = {
 const icon = (name, fill) => `<svg viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[name] || IC.box}</svg>`;
 const KIND_ICON = { Component: 'box', API: 'api', Resource: 'db', System: 'sys', Domain: 'domain', Group: 'teams', User: 'user' };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/** A safe JS string literal for an inline onclick handler. */
 const js = (s) => "'" + esc(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + "'";
 
 function inlineMd(text) {
@@ -544,7 +524,6 @@ function inlineMd(text) {
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|\s)_([^_]+)_(?=\s|$|[.,])/g, '$1<em>$2</em>');
 }
-/** Tiny markdown renderer: paragraphs, "- " lists and inline code/bold. Input must be escaped first. */
 function renderMarkdown(source) {
   const lines = esc(source || '').split('\n');
   let html = '', inList = false, para = [];
@@ -565,9 +544,6 @@ function renderMarkdown(source) {
   return html;
 }
 
-/* ============================================================
-   State + navigation
-   ============================================================ */
 const PAGE = 20;
 const state = { page: 'home', kind: 'All', query: '', offset: 0, entityRef: null, tab: 'overview', counts: null, info: null };
 const KINDS = [
@@ -599,7 +575,6 @@ function setKind(kind) { state.kind = kind; state.query = ''; state.offset = 0; 
 function clearSearch() { state.query = ''; state.offset = 0; render(); }
 function pageBy(delta) { state.offset = Math.max(0, state.offset + delta * PAGE); render(); window.scrollTo({ top: 0 }); }
 
-/* ---------- Sidebar + theme ---------- */
 const NAV = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'catalog', label: 'Catalog', icon: 'catalog' },
@@ -633,7 +608,6 @@ function toast(msg) {
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-/* ---------- Owner display ---------- */
 function parseOwner(owner) {
   const raw = String(owner || '');
   const isUser = /^user:/.test(raw);
@@ -656,9 +630,6 @@ function teamTitle(name) {
   return m ? 'Team ' + m[1].toUpperCase() : name;
 }
 
-/* ============================================================
-   Data helpers (all go through the MCP tool path)
-   ============================================================ */
 async function loadCounts() {
   if (state.counts) return state.counts;
   const [kindResults, teams] = await Promise.all([
@@ -672,9 +643,6 @@ async function loadCounts() {
   return counts;
 }
 
-/* ============================================================
-   Pages
-   ============================================================ */
 let renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
@@ -699,7 +667,6 @@ async function render() {
   main.innerHTML = `<div class="main-inner">${html}</div>`;
 }
 
-/* ---------- Home ---------- */
 async function viewHome() {
   const [counts, popular, teams] = await Promise.all([
     loadCounts(),
@@ -756,7 +723,6 @@ async function viewHome() {
     </div>`;
 }
 
-/* ---------- Catalog ---------- */
 async function viewCatalog(fixedKind) {
   const kind = fixedKind || state.kind;
   const q = state.query.trim();
@@ -802,7 +768,6 @@ async function viewCatalog(fixedKind) {
     </div>` : ''}`;
 }
 
-/* ---------- Entity ---------- */
 async function viewEntity() {
   const ref = state.entityRef;
   if (!ref) throw new Error('No entity reference was given.');
@@ -882,7 +847,6 @@ async function viewEntity() {
     ${body}`;
 }
 
-/* ---------- Teams ---------- */
 async function viewTeams() {
   const data = await tool('list_teams', {});
   const q = state.query.trim().toLowerCase();
@@ -899,7 +863,6 @@ async function viewTeams() {
     </div>`).join('')}</div>`}`;
 }
 
-/* ---------- Docs ---------- */
 async function viewDocs() {
   const data = await tool('search_catalog', { query: 'all', kind: 'Component', limit: 9 });
   return `
@@ -911,7 +874,6 @@ async function viewDocs() {
     </div>`).join('')}</div>`}`;
 }
 
-/* ---------- Create ---------- */
 function viewCreate() {
   const templates = [
     { n: 'Create a new Component', d: 'Start a new service from a template. It adds the code, the CI pipeline and the catalog entry.', icon: 'box' },
@@ -927,9 +889,6 @@ function viewCreate() {
     </div>`).join('')}</div>`;
 }
 
-/* ============================================================
-   AI assistant: POST /api/ask (LLM agent, or rule router)
-   ============================================================ */
 const ai = { el: null, input: null, send: null, busy: false, chips: [] };
 function toggleAi(force) {
   const open = typeof force === 'boolean' ? force : !document.body.classList.contains('ai-open');
@@ -972,9 +931,6 @@ async function askAi(question) {
   }
 }
 
-/* ============================================================
-   Server info (status tag)
-   ============================================================ */
 async function loadInfo() {
   const tag = document.getElementById('statusTag');
   try {
@@ -996,9 +952,6 @@ async function loadInfo() {
   }
 }
 
-/* ============================================================
-   Boot
-   ============================================================ */
 function init() {
   ai.el = document.getElementById('aiMsgs');
   ai.input = document.getElementById('aiInput');

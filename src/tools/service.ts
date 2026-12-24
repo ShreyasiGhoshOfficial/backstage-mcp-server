@@ -103,10 +103,6 @@ export class ToolService {
     return this.client.baseUrl;
   }
 
-  // ---------------------------------------------------------------------------
-  // Dispatch (used by the MCP server, the agent and the console API)
-  // ---------------------------------------------------------------------------
-
   async call(name: string, rawArgs: unknown): Promise<unknown> {
     const def = findToolDef(name);
     if (!def) {
@@ -143,10 +139,6 @@ export class ToolService {
       throw new ToolError("UPSTREAM", `Backstage request failed: ${message}`);
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // Catalog helpers
-  // ---------------------------------------------------------------------------
 
   /** Light view of the full catalog. Cached by the Backstage client. */
   async catalogLite(): Promise<Entity[]> {
@@ -201,10 +193,6 @@ export class ToolService {
       description: entity.metadata.description?.replace(/\s+/g, " ").trim() || undefined,
     };
   }
-
-  // ---------------------------------------------------------------------------
-  // Tools
-  // ---------------------------------------------------------------------------
 
   async searchCatalog(input: { query: string; kind?: SearchKind; limit?: number; offset?: number }): Promise<{
     query: string;
@@ -286,7 +274,6 @@ export class ToolService {
     const entityRef = entityRefString(entity);
     const entityInfo = { ref: entityRef, name: entity.metadata.name, kind: entity.kind };
 
-    // Upstream: what this entity depends on.
     const upstreamRefs = [
       ...(entity.spec?.dependsOn ?? []).map((ref) => normalizeRef(ref, "component")),
       ...(entity.relations ?? [])
@@ -302,7 +289,6 @@ export class ToolService {
       return { ref, name: parsed.name, kind: parsed.kind };
     });
 
-    // Downstream: which entities list this entity as a dependency.
     const catalog = await this.catalogLite();
     const downstream: RefWithDescription[] = catalog
       .filter((candidate) => entityRefString(candidate) !== entityRef)

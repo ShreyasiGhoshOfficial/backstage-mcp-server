@@ -7,7 +7,6 @@
     <meta name="theme-color" content="#f4f6fb" />
     <title>Backstage MCP Console</title>
     <script>
-      // Pick the theme before first paint so the page does not flash.
       (function () {
         try {
           var saved = localStorage.getItem("bmcp-theme");
@@ -748,7 +747,6 @@
     </main>
 
     <script>
-      // ---- Theme toggle ----
       const root = document.documentElement;
       const themeBtn = document.getElementById("theme-toggle");
       const themeLabel = document.getElementById("theme-label");
@@ -769,12 +767,9 @@
         applyTheme(next);
         try {
           localStorage.setItem("bmcp-theme", next);
-        } catch (e) {
-          /* storage can be blocked; the toggle still works for this page view */
-        }
+        } catch (e) {}
       });
 
-      // ---- Chat ----
       const SAMPLES = [
         "Who owns artist-lookup?",
         "What does artist-lookup depend on?",
@@ -808,7 +803,6 @@
           .replace(/(^|\s)_([^_]+)_(?=\s|$|[.,])/g, "$1<em>$2</em>");
       }
 
-      // Tiny markdown renderer: paragraphs, "- " lists and inline code/bold.
       function renderMarkdown(source) {
         const lines = esc(source || "").split("\n");
         let html = "";
@@ -1017,7 +1011,6 @@
 
       loadInfo();
 
-      // Welcome message so the empty chat area explains what the console does.
       const welcome = document.createElement("div");
       welcome.className = "msg bot";
       welcome.innerHTML =

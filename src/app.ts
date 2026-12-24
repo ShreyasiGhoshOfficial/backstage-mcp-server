@@ -19,13 +19,11 @@ function mcpMethodNotAllowed(res: Response): void {
   });
 }
 
-/** Create the Express app: web console, REST helpers and the MCP endpoint. */
 export function createApp({ service, agent, publicDir }: AppDeps): Express {
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json({ limit: "2mb" }));
 
-  // Simple CORS so browser-based MCP clients and local tools can call the API.
   app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
@@ -66,7 +64,6 @@ export function createApp({ service, agent, publicDir }: AppDeps): Express {
     });
   });
 
-  // Ask the console agent (LLM when a Groq key is set, otherwise the rule-based router).
   app.post("/api/ask", async (req: Request, res: Response) => {
     const question = typeof req.body?.question === "string" ? req.body.question.trim() : "";
     if (!question) {
@@ -81,7 +78,6 @@ export function createApp({ service, agent, publicDir }: AppDeps): Express {
     res.json(result);
   });
 
-  // Call one tool directly. Used by the console's tool explorer and for curl tests.
   app.post("/api/tool/:name", async (req: Request, res: Response) => {
     try {
       const result = await service.call(String(req.params.name), req.body ?? {});
@@ -99,7 +95,6 @@ export function createApp({ service, agent, publicDir }: AppDeps): Express {
     }
   });
 
-  // Stateless Streamable HTTP MCP endpoint. A new server + transport per request.
   app.post("/mcp", async (req: Request, res: Response) => {
     const server = createMcpServer(service);
     const transport = new StreamableHTTPServerTransport({
@@ -128,12 +123,10 @@ export function createApp({ service, agent, publicDir }: AppDeps): Express {
   app.get("/mcp", (_req, res) => mcpMethodNotAllowed(res));
   app.delete("/mcp", (_req, res) => mcpMethodNotAllowed(res));
 
-  // The new catalog portal is served at "/". The older chat console lives at /console.
   app.get("/console", (_req, res) => res.redirect("/console.html"));
 
   app.use(express.static(publicDir));
 
-  // JSON error handler.
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const message = error instanceof Error ? error.message : "Unexpected error";
     console.error("Request failed:", error);

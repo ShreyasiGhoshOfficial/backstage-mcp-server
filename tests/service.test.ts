@@ -20,7 +20,6 @@ describe("trim helpers", () => {
     expect(summary.owner).toBe("group:default/team-a");
     expect(summary.dependsOn).toEqual(["resource:default/artists-db"]);
     expect(summary.url).toBe("https://demo.backstage.io/catalog/default/component/artist-lookup");
-    // The raw entity is much larger than the trimmed summary.
     expect(JSON.stringify(summary).length).toBeLessThan(JSON.stringify(raw).length);
   });
 

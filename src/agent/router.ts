@@ -85,7 +85,6 @@ interface Intent {
 export function detectIntent(question: string, hasEntity: boolean): Intent {
   const text = question.toLowerCase();
 
-  // 1. Ownership questions.
   if (
     /\b(who\s+owns|who\s+maintains|owner\s+(of|is)|owned\s+by|maintained\s+by|maintainer(s)?\s+(of|for)|which\s+team\s+owns|team\s+(for|of|owns|is\s+behind|behind)|belongs?\s+to)\b/.test(
       text,
@@ -94,7 +93,6 @@ export function detectIntent(question: string, hasEntity: boolean): Intent {
     return { tool: "get_owner" };
   }
 
-  // 2. Dependency questions.
   if (/\b(depend(s|encies|ency|ing)?\b|dependencies|upstream|downstream|used\s+by|consumes?|consumers?|dependents)\b/.test(text)) {
     // "What does X depend on?" asks about upstream. "What depends on X?" asks about downstream.
     const asksWhatXDependsOn =
@@ -111,18 +109,15 @@ export function detectIntent(question: string, hasEntity: boolean): Intent {
     return { tool: "get_dependencies", direction };
   }
 
-  // 3. Documentation questions.
   if (/\b(docs?|documentation|techdocs|readme|wiki|guide)\b/.test(text) || /\bhow\s+(do\s+i|to)\s+(use|run|deploy|set\s?up|setup|configure)\b/.test(text)) {
     return { tool: "get_techdocs" };
   }
 
-  // 4. Team list questions.
   if (!hasEntity && /\b(teams?|groups?)\b/.test(text) && /\b(list|show|all|which|what|how\s+many|available)\b/.test(text)) {
     return { tool: "list_teams" };
   }
 
-  // 5. Search questions. When an entity is named, only strong search words count;
-  //    "What is X?" or "Show details for X" is a plain entity lookup.
+  // When an entity is named, only strong search words count; "What is X?" is a plain entity lookup.
   if (hasEntity) {
     // Hyphens count as word characters here, so "wayback-search" does not match "search".
     if (/(?<![a-z0-9-])(find|search|list|related|similar|like|matching|services|components|apis|entities|resources|systems|teams|groups|users|domains)(?![a-z0-9-])/.test(text)) {
@@ -132,7 +127,6 @@ export function detectIntent(question: string, hasEntity: boolean): Intent {
     return { tool: "search_catalog" };
   }
 
-  // 6. A bare entity name, or "tell me about X".
   if (hasEntity) return { tool: "get_entity" };
 
   return { tool: "search_catalog" };

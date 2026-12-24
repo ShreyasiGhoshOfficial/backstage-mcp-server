@@ -33,7 +33,6 @@ async function main(): Promise<void> {
   loadEnvFile();
   const { app, service, agent, config } = buildApp(loadConfig());
 
-  // Fail fast with a clear message when the catalog source is not usable.
   if (config.fixtures) {
     console.log(`[${SERVER_NAME}] catalog source: fixtures (${config.fixtures})`);
   } else {
@@ -58,7 +57,6 @@ async function main(): Promise<void> {
   });
 }
 
-// Start only when this file is the entry point (not when imported by tests).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error("Failed to start the server:", error);
